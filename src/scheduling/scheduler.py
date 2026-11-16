@@ -6,10 +6,10 @@ logger = logging.getLogger()
 
 
 class Scheduler:
-    def __init__(self):
-        pass
+    def __init__(self, tasks: Tasks):
+        self.tasks: Tasks = tasks
 
-    def run(self, tasks: Tasks) -> Task:
+    def run(self) -> Task:
         """
         Runs scheduling/selection algorithm on the "tasks"
         collection and returns the selected Task.

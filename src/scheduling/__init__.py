@@ -6,6 +6,6 @@ from scheduling.task import Task, Tasks
 
 def main() -> None:
     logging.basicConfig(level="INFO")
-    scheduler = Scheduler()
     tasks: Tasks = Tasks([Task()])
-    scheduler.run(tasks)
+    scheduler = Scheduler(tasks)
+    scheduler.run()
