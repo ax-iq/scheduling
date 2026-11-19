@@ -5,5 +5,10 @@ class Task:
     pass
 
 
-# Tasks is usually a tree.
-Tasks = deque[Task]
+# Backlog is usually a tree.
+class Backlog(deque[Task]):
+    def __init__(self) -> None:
+        pass
+
+    def add(self, task: Task) -> None:
+        self.appendleft(task)
