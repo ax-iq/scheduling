@@ -23,14 +23,14 @@ async def _run() -> None:
     logger = logging.getLogger(__name__)
     logger.info("App started.")
 
-    WORKER_ID: int = 0
-    inventory = WorkerInventory(({"id": WORKER_ID},))
+    inventory = WorkerInventory(({"id": 0}, {"id": 1}, {"id": 2}))
 
     scheduler = Scheduler(worker_inventory=inventory)
-    worker = Worker(scheduler=scheduler, id=inventory[0]["id"])
+    workers = Worker.make_workers(inventory=inventory, scheduler=scheduler)
 
     # TODO Get the task from user/other service.
     task = Task(idle=False, id=1)
     await scheduler.enqueue_task(task=task)
 
-    await asyncio.gather(worker.run())
+    # await asyncio.gather(worker.run())
+    await asyncio.gather(*[worker.run() for worker in workers])

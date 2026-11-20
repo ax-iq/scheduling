@@ -1,5 +1,6 @@
 import logging
 
+from scheduling.config import WorkerInventory
 from scheduling.scheduler import Scheduler
 from scheduling.task import Task
 
@@ -25,3 +26,11 @@ class Worker:
 
     def get_id(self) -> int:
         return self._id
+
+    @classmethod
+    def make_workers(
+        cls, inventory: WorkerInventory, scheduler: Scheduler
+    ) -> list[Worker]:
+        return [
+            Worker(scheduler=scheduler, id=worker_cfg["id"]) for worker_cfg in inventory
+        ]
