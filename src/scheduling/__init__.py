@@ -1,9 +1,7 @@
 import asyncio
 import logging
-import typing
 
 from scheduling.config import WorkerInventory
-from scheduling.runqueue import Runqueue, Runqueues
 from scheduling.scheduler import Scheduler
 from scheduling.task import Task
 from scheduling.worker import Worker
