@@ -41,11 +41,11 @@ class Runqueues(dict[int, Runqueue]):
         super().__init__(*args, **kwargs)
         self._logger = logging.getLogger(__name__)
 
-    def get_by_id(self, worker_id: int) -> Runqueue | None:
+    def get_by_id(self, worker_id: int) -> Runqueue:
         rq = self.get(worker_id)
         match rq:
             case None:
-                self._logger.error("Runqueue not found.")
-                return None
+                self._logger.error(f"Runqueue not found for worker {worker_id}.")
+                raise SystemExit
             case _:
                 return rq

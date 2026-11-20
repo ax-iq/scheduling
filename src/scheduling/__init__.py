@@ -1,6 +1,8 @@
 import asyncio
 import logging
+import typing
 
+from scheduling.config import WorkerInventory
 from scheduling.runqueue import Runqueue, Runqueues
 from scheduling.scheduler import Scheduler
 from scheduling.task import Task
@@ -24,13 +26,13 @@ async def _run() -> None:
     logger.info("App started.")
 
     WORKER_ID: int = 0
-    rqs = Runqueues({WORKER_ID: Runqueue(worker_id=WORKER_ID)})
+    inventory = WorkerInventory(({"id": WORKER_ID},))
 
-    scheduler = Scheduler(runqueues=rqs)
+    scheduler = Scheduler(worker_inventory=inventory)
+    worker = Worker(scheduler=scheduler, id=inventory[0]["id"])
 
-    worker = Worker(scheduler=scheduler, id=WORKER_ID)
-
-    task = Task(idle=False, id=1)  # TODO Get the task from user/other service.
-    await scheduler.enqueue_task(task=task, rqs=rqs)
+    # TODO Get the task from user/other service.
+    task = Task(idle=False, id=1)
+    await scheduler.enqueue_task(task=task)
 
     await asyncio.gather(worker.run())
