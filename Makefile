@@ -38,5 +38,8 @@ install-uv:
 install-ruff:
 	uv add --dev ruff
 
+install-fastapi:
+	uv add "fastapi[standard]"
+
 init:
 	uv init

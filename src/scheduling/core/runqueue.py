@@ -1,7 +1,7 @@
 import logging
 from collections import deque
 
-from scheduling.task import Task
+from scheduling.core.task import Task
 
 
 class Runqueue(deque[Task]):
@@ -16,17 +16,26 @@ class Runqueue(deque[Task]):
         # TODO: Make it impossible to have
         # more than one idle task in the runqueue.
         self.append(task)
+        self._increment_current_size()
 
-    def retrieve(self) -> Task:
+    def retrieve_task(self) -> Task:
         task = self.pop()
+        self._decrement_current_size()
         if task.is_idle():
             self.append(task)
         return task
 
-    def increment_current_size(self, amount: int = 1):
+    def peak(self) -> Task:
+        """
+        Get the last task without removing from the
+        runqueue.
+        """
+        return self[-1]
+
+    def _increment_current_size(self, amount: int = 1):
         self._current_size += amount
 
-    def decrement_current_size(self, amount: int = 1):
+    def _decrement_current_size(self, amount: int = 1):
         self._current_size -= amount
 
     def get_current_size(self) -> int:

@@ -1,8 +1,9 @@
+import asyncio
 import logging
 
-from scheduling.config import WorkerInventory
-from scheduling.scheduler import Scheduler
-from scheduling.task import Task
+from scheduling.core.config import WorkerInventory
+from scheduling.core.scheduler import Scheduler
+from scheduling.core.task import Task
 
 
 class Worker:
@@ -12,17 +13,26 @@ class Worker:
         self._scheduler = scheduler
 
     async def run(self) -> None:
+        self._logger.debug(f"Worker[{self._id}] Started.")
         while True:
-            self._logger.debug(f"Worker[{self._id}] Running.")
-
             # Get new task for work.
             task: Task = self._scheduler.run(self._id)
+
+            if task.is_idle():
+                self._logger.debug(f"Worker[{self._id}] put to sleep.")
 
             # Sleep on idle task and wait for scheduler notification.
             await self._scheduler.wait_on_event(worker_id=self._id)
 
             # TODO: Do work.
-            self._logger.debug(f"Working on tast[{task.get_id()}]")
+            if task.is_idle():
+                self._logger.debug(f"Worker[{self._id}] waking up from sleep.")
+            else:
+                self._logger.debug(
+                    f"Worker[{self._id}] is working on tast[{task.get_id()}]"
+                )
+
+            await asyncio.sleep(delay=15)  # TODO: Remove because work simulation.
 
     def get_id(self) -> int:
         return self._id

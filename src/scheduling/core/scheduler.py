@@ -1,10 +1,10 @@
 import asyncio
 import logging
 
-from scheduling.config import WorkerInventory
-from scheduling.event import Events
-from scheduling.runqueue import Runqueue, Runqueues
-from scheduling.task import Task
+from scheduling.core.config import WorkerInventory
+from scheduling.core.event import Events
+from scheduling.core.runqueue import Runqueue, Runqueues
+from scheduling.core.task import Task
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class Scheduler:
     def _pick_next_task(self, rq: Runqueue) -> Task:
         # TODO: Instead of poping, can run a selection
         # algorithm.
-        task = rq.retrieve()
+        task = rq.retrieve_task()
         return task
 
     def _sleep_worker(self, id: int, events: Events) -> None:
@@ -37,12 +37,12 @@ class Scheduler:
         """
         Runs scheduling/selection algorithm on the runqueues.
         """
-        logger.debug("Scheduler started.")
+        logger.debug(f"Scheduling started for Worker[{worker_id}].")
         worker_rq: Runqueue = self._rqs.get_by_id(worker_id=worker_id)
         task = self._pick_next_task(rq=worker_rq)
         if task.is_idle():
             self._sleep_worker(id=worker_id, events=self._wait_events)
-        logger.debug("Scheduler ended.")
+        logger.debug(f"Scheduling ended for Worker[{worker_id}].")
         return task
 
     def _choose_task_runqueue(self, rqs: Runqueues) -> int:
@@ -55,18 +55,13 @@ class Scheduler:
 
     async def enqueue_task(self, task: Task) -> None:
         worker_id: int = self._choose_task_runqueue(rqs=self._rqs)
-        selected_rq = self._rqs.get(worker_id)
-        match selected_rq:
-            case None:
-                # TODO: Maybe abord the program?
-                self._logger.error("Selected runqueue not found.")
-                raise SystemExit
-            case _:
-                prev_task: Task = selected_rq.retrieve()
-                selected_rq.add(task=task)
-                # Check if worker was idle and wake it.
-                if prev_task.is_idle():
-                    self._wake_worker(id=worker_id, events=self._wait_events)
+        selected_rq = self._rqs.get_by_id(worker_id=worker_id)
+
+        prev_task: Task = selected_rq.peak()
+        selected_rq.add(task=task)
+        # Check if worker was idle and wake it.
+        if prev_task.is_idle():
+            self._wake_worker(id=worker_id, events=self._wait_events)
 
     async def wait_on_event(self, worker_id: int) -> None:
         event_handler = self._wait_events.get_by_worker_id(id=worker_id)

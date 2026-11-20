@@ -1,10 +1,10 @@
 import asyncio
 import logging
 
-from scheduling.config import WorkerInventory
-from scheduling.scheduler import Scheduler
-from scheduling.task import Task
-from scheduling.worker import Worker
+from scheduling.controller import controller
+from scheduling.core.config import WorkerInventory
+from scheduling.core.scheduler import Scheduler
+from scheduling.core.worker import Worker
 
 # WORKER_NB = 3 # TODO
 
@@ -23,14 +23,15 @@ async def _run() -> None:
     logger = logging.getLogger(__name__)
     logger.info("App started.")
 
-    inventory = WorkerInventory(({"id": 0}, {"id": 1}, {"id": 2}))
+    inventory = WorkerInventory(({"id": 1}, {"id": 2}, {"id": 3}))
 
     scheduler = Scheduler(worker_inventory=inventory)
     workers = Worker.make_workers(inventory=inventory, scheduler=scheduler)
 
     # TODO Get the task from user/other service.
-    task = Task(idle=False, id=1)
-    await scheduler.enqueue_task(task=task)
+    # task = Task(idle=False, id=1)
+    # await scheduler.enqueue_task(task=task)
 
-    # await asyncio.gather(worker.run())
-    await asyncio.gather(*[worker.run() for worker in workers])
+    await asyncio.gather(
+        *[worker.run() for worker in workers], controller(scheduler=scheduler).serve()
+    )
