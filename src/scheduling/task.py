@@ -1,14 +1,10 @@
-from collections import deque
-
-
 class Task:
-    pass
+    def __init__(self, id: int, idle: bool = False) -> None:
+        self._idle = idle
+        self._id = id
 
+    def is_idle(self) -> bool:
+        return self._idle
 
-# Backlog is usually a tree.
-class Backlog(deque[Task]):
-    def __init__(self) -> None:
-        pass
-
-    def add(self, task: Task) -> None:
-        self.appendleft(task)
+    def get_id(self) -> int:
+        return self._id

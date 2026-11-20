@@ -1,21 +1,27 @@
 import logging
 
-from scheduling.runqueue import Runqueue
 from scheduling.scheduler import Scheduler
+from scheduling.task import Task
 
 
 class Worker:
-    def __init__(self, scheduler: Scheduler, runqueue: Runqueue) -> None:
-        self._scheduler = scheduler
-        self._runqueue = runqueue
+    def __init__(self, scheduler: Scheduler, id: int) -> None:
         self._logger = logging.getLogger(__name__)
+        self._id = id
+        self._scheduler = scheduler
 
     async def run(self) -> None:
         while True:
-            self._logger.debug("Worker Running.")
-            # TODO: stop worker only on user signal
+            self._logger.debug(f"Worker[{self._id}] Running.")
 
-            await self._scheduler.run()
-            task = await self._runqueue.get()  # TODO
-            # TODO: Do some work using task.
-            self._logger.debug(f"Working on the tast: {task}")
+            # Get new task for work.
+            task: Task = self._scheduler.run(self._id)
+
+            # Sleep on idle task and wait for scheduler notification.
+            await self._scheduler.wait_on_event(worker_id=self._id)
+
+            # TODO: Do work.
+            self._logger.debug(f"Working on tast[{task.get_id()}]")
+
+    def get_id(self) -> int:
+        return self._id

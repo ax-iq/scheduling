@@ -1,10 +1,9 @@
 import asyncio
 import logging
-from asyncio import Queue
 
-from scheduling.runqueue import Runqueues
+from scheduling.runqueue import Runqueue, Runqueues
 from scheduling.scheduler import Scheduler
-from scheduling.task import Backlog, Task
+from scheduling.task import Task
 from scheduling.worker import Worker
 
 # WORKER_NB = 3 # TODO
@@ -24,14 +23,14 @@ async def _run() -> None:
     logger = logging.getLogger(__name__)
     logger.info("App started.")
 
-    backlog = Backlog()
-    rqs = Runqueues({0: Queue()})
+    WORKER_ID: int = 0
+    rqs = Runqueues({WORKER_ID: Runqueue(worker_id=WORKER_ID)})
 
-    scheduler = Scheduler(backlog=backlog, runqueues=rqs)
+    scheduler = Scheduler(runqueues=rqs)
 
-    task = Task()  # TODO Get the task from user/other service.
-    backlog.add(task=task)
+    worker = Worker(scheduler=scheduler, id=WORKER_ID)
 
-    worker = Worker(scheduler=scheduler, runqueue=rqs[0])
+    task = Task(idle=False, id=1)  # TODO Get the task from user/other service.
+    await scheduler.enqueue_task(task=task, rqs=rqs)
 
     await asyncio.gather(worker.run())
