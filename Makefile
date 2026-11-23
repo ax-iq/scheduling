@@ -25,8 +25,13 @@ format-code: ## Format the code
 format-imports: ## Organize imports
 	@uvx ruff check --select I --fix .
 
-check: ## Check for issues
-	@uv run ruff check .
+check: lint check-type ## Check for issues
+
+lint:
+	@uvx ruff check .
+
+check-type:
+	@uvx ty check .
 
 activate-env:
 	. ./.venv/bin/activate
@@ -37,6 +42,9 @@ install-uv:
 
 install-ruff:
 	uv add --dev ruff
+
+install-ty:
+	uv add --dev ty
 
 install-fastapi:
 	uv add "fastapi[standard]"
